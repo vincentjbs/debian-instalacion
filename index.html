@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Guía de Instalación: Debian Linux</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Outfit:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:        #0a0e0a;
+      --bg2:       #0f150f;
+      --panel:     #111811;
+      --border:    #1e2e1e;
+      --green:     #39ff14;
+      --green-dim: #1a7a08;
+      --green-mid: #22cc0a;
+      --amber:     #ffb700;
+      --red:       #ff3e3e;
+      --blue:      #4af0ff;
+      --text:      #c8e6c8;
+      --muted:     #4a6e4a;
+      --white:     #e8f5e8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 300;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── SCANLINE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.08) 2px,
+        rgba(0,0,0,0.08) 4px
+      );
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ── NOISE GRAIN ── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9998;
+      opacity: 0.6;
+    }
+
+    /* ── WRAPPER ── */
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      padding: 72px 0 56px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+      opacity: 0.5;
+    }
+
+    .hero-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px;
+      height: 300px;
+      background: radial-gradient(ellipse, rgba(57,255,20,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: var(--green);
+      border: 1px solid var(--green-dim);
+      padding: 4px 14px;
+      border-radius: 2px;
+      margin-bottom: 20px;
+      position: relative;
+      animation: fadeSlideDown 0.6s ease both;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      font-weight: 900;
+      color: var(--white);
+      letter-spacing: -1px;
+      line-height: 1.1;
+      position: relative;
+      animation: fadeSlideDown 0.7s ease 0.1s both;
+    }
+
+    .hero h1 span {
+      color: var(--green);
+      text-shadow: 0 0 20px rgba(57,255,20,0.4);
+    }
+
+    .hero-sub {
+      margin-top: 16px;
+      font-size: 1rem;
+      color: var(--muted);
+      font-family: 'Share Tech Mono', monospace;
+      letter-spacing: 1px;
+      animation: fadeSlideDown 0.7s ease 0.2s both;
+    }
+
+    /* ── REQUISITOS ── */
+    .section-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 4px;
+      color: var(--green-dim);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 24px;
+    }
+
+    .reqs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 64px;
+      animation: fadeUp 0.7s ease 0.3s both;
+    }
+
+    .req-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 18px 16px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .req-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--green-dim), transparent);
+    }
+
+    .req-card:hover {
+      border-color: var(--green-dim);
+      transform: translateY(-2px);
+    }
+
+    .req-icon {
+      font-size: 1.6rem;
+      margin-bottom: 8px;
+    }
+
+    .req-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .req-val {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--green);
+    }
+
+    /* ── PASOS ── */
+    .steps {
+      position: relative;
+      padding-left: 0;
+    }
+
+    /* vertical line */
+    .steps::before {
+      content: '';
+      position: absolute;
+      left: 28px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--green-dim), transparent 90%);
+    }
+
+    .step {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 40px;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .step:nth-child(1) { animation-delay: 0.1s; }
+    .step:nth-child(2) { animation-delay: 0.15s; }
+    .step:nth-child(3) { animation-delay: 0.2s; }
+    .step:nth-child(4) { animation-delay: 0.25s; }
+    .step:nth-child(5) { animation-delay: 0.3s; }
+    .step:nth-child(6) { animation-delay: 0.35s; }
+    .step:nth-child(7) { animation-delay: 0.4s; }
+    .step:nth-child(8) { animation-delay: 0.45s; }
+    .step:nth-child(9) { animation-delay: 0.5s; }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 56px;
+      height: 56px;
+      background: var(--bg2);
+      border: 1px solid var(--green-dim);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--green);
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-num::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 4px;
+      background: radial-gradient(circle, rgba(57,255,20,0.08) 0%, transparent 70%);
+    }
+
+    .step-body {
+      flex: 1;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 20px 24px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.25s;
+    }
+
+    .step-body:hover {
+      border-color: var(--green-dim);
+    }
+
+    .step-body::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 60px; height: 60px;
+      background: radial-gradient(circle at top right, rgba(57,255,20,0.05) 0%, transparent 70%);
+    }
+
+    .step-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-title .tag {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+      padding: 2px 8px;
+      border-radius: 2px;
+      font-weight: 400;
+    }
+
+    .tag-critical { background: rgba(255,62,62,0.15); color: var(--red); border: 1px solid rgba(255,62,62,0.3); }
+    .tag-config   { background: rgba(74,240,255,0.1);  color: var(--blue); border: 1px solid rgba(74,240,255,0.25); }
+    .tag-setup    { background: rgba(57,255,20,0.08);  color: var(--green-mid); border: 1px solid var(--green-dim); }
+    .tag-optional { background: rgba(255,183,0,0.1);   color: var(--amber); border: 1px solid rgba(255,183,0,0.3); }
+
+    .step-desc {
+      font-size: 0.88rem;
+      color: var(--text);
+      opacity: 0.85;
+      line-height: 1.65;
+    }
+
+    /* ── CODE BLOCK ── */
+    pre {
+      margin-top: 14px;
+      background: rgba(0,0,0,0.5);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--green-dim);
+      border-radius: 3px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--green-mid);
+      line-height: 1.7;
+    }
+
+    pre .comment { color: var(--muted); }
+    pre .cmd     { color: var(--green); }
+    pre .flag    { color: var(--blue); }
+
+    /* ── ALERT ── */
+    .alert {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 3px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .alert-warn {
+      background: rgba(255,183,0,0.07);
+      border: 1px solid rgba(255,183,0,0.25);
+      color: var(--amber);
+    }
+
+    .alert-tip {
+      background: rgba(74,240,255,0.05);
+      border: 1px solid rgba(74,240,255,0.2);
+      color: var(--blue);
+    }
+
+    .alert-icon { flex-shrink: 0; font-size: 1rem; line-height: 1.4; }
+
+    /* ── TABLA PARTICIONES ── */
+    .tabla {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 0.82rem;
+    }
+
+    .tabla th {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: left;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tabla td {
+      padding: 9px 12px;
+      border-bottom: 1px solid rgba(30,46,30,0.5);
+      color: var(--text);
+    }
+
+    .tabla tr:last-child td { border-bottom: none; }
+    .tabla tr:hover td { background: rgba(57,255,20,0.03); }
+
+    .hl { color: var(--green); font-weight: 600; }
+    .hl-blue { color: var(--blue); }
+
+    /* ── TASKSEL ── */
+    .check-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.87rem;
+    }
+
+    .check-box {
+      width: 18px; height: 18px;
+      border-radius: 2px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .check-on  { background: rgba(57,255,20,0.15); border: 1px solid var(--green-dim); color: var(--green); }
+    .check-off { background: rgba(74,240,255,0.05); border: 1px solid rgba(74,240,255,0.2); color: var(--blue); }
+
+    /* ── POST-INSTALL ── */
+    .post-install {
+      margin-top: 64px;
+      padding: 32px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .post-install::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--green), var(--blue), transparent);
+    }
+
+    /* ── FOOTER ── */
+    .footer {
+      margin-top: 48px;
+      text-align: center;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      padding-bottom: 40px;
+    }
+
+    /* ── BLINKING CURSOR ── */
+    .cursor {
+      display: inline-block;
+      width: 8px; height: 1em;
+      background: var(--green);
+      vertical-align: text-bottom;
+      animation: blink 1s step-end infinite;
+      margin-left: 2px;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .steps::before { left: 20px; }
+      .step-num { width: 42px; height: 42px; font-size: 0.75rem; }
+      .step-body { padding: 16px; }
+      .reqs-grid { grid-template-columns: repeat(2, 1fr); }
+      pre { font-size: 0.72rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ── HERO ── -->
+  <header class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-glow"></div>
+    <div class="badge">// GUÍA DE INSTALACIÓN</div>
+    <h1>Instalar <span>Debian</span> Linux<br>desde cero</h1>
+    <p class="hero-sub">$ debian-installer --mode=graphical --lang=es_MX<span class="cursor"></span></p>
+  </header>
+
+  <!-- ── REQUISITOS ── -->
+  <section style="animation: fadeUp 0.7s ease 0.25s both;">
+    <div class="section-label">// REQUISITOS PREVIOS</div>
+    <div class="section-title">¿Qué necesitas?</div>
+    <div class="reqs-grid">
+      <div class="req-card">
+        <div class="req-icon">🧠</div>
+        <div class="req-label">RAM mínima</div>
+        <div class="req-val">512 MB</div>
+      </div>
+      <div class="req-card">
+        <div class="req-icon">💾</div>
+        <div class="req-label">Almacenamiento</div>
+        <div class="req-val">10 GB+</div>
+      </div>
+      <div class="req-card">
+        <div class="req-icon">⚙️</div>
+        <div class="req-label">Arquitectura</div>
+        <div class="req-val">x86_64</div>
+      </div>
+      <div class="req-card">
+        <div class="req-icon">🔌</div>
+        <div class="req-label">USB booteable</div>
+        <div class="req-val">4 GB+</div>
+      </div>
+      <div class="req-card">
+        <div class="req-icon">🌐</div>
+        <div class="req-label">Internet</div>
+        <div class="req-val">Recomendada</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PASOS ── -->
+  <section>
+    <div class="section-label">// PROCESO DE INSTALACIÓN</div>
+    <div class="section-title">9 pasos esenciales</div>
+    <div class="steps">
+
+      <!-- 1 -->
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-body">
+          <div class="step-title">
+            Descargar el ISO oficial
+            <span class="tag tag-setup">INICIO</span>
+          </div>
+          <p class="step-desc">
+            Ve a <strong style="color:var(--green)">debian.org/distrib</strong> y descarga el
+            <em>instalador netinst</em> (~400 MB). Verifica la integridad con SHA-256:
+          </p>
+          <pre><span class="comment"># Verificar integridad del ISO</span>
+<span class="cmd">sha256sum</span> debian-12.x.x-amd64-netinst.iso</pre>
+        </div>
+      </div>
+
+      <!-- 2 -->
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-body">
+          <div class="step-title">
+            Crear USB booteable
+            <span class="tag tag-critical">CRÍTICO</span>
+          </div>
+          <p class="step-desc">En Linux usa <code style="color:var(--green)">dd</code>. En Windows usa <strong>Rufus</strong> o <strong>balenaEtcher</strong>.</p>
+          <pre><span class="comment"># Verificar dispositivo primero</span>
+<span class="cmd">lsblk</span>
+
+<span class="comment"># Escribir ISO al USB (/dev/sdX = tu USB)</span>
+<span class="cmd">sudo dd</span> <span class="flag">if=</span>debian-12.x.x-amd64-netinst.iso \
+         <span class="flag">of=</span>/dev/sdX \
+         <span class="flag">bs=</span>4M <span class="flag">status=</span>progress && sync</pre>
+          <div class="alert alert-warn">
+            <span class="alert-icon">⚠</span>
+            <span>Verifica <strong>/dev/sdX</strong> con <code>lsblk</code> antes de ejecutar. Un destino incorrecto sobreescribe tu disco principal.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 -->
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-body">
+          <div class="step-title">
+            Arrancar desde el USB
+            <span class="tag tag-config">BIOS/UEFI</span>
+          </div>
+          <p class="step-desc">
+            Al encender el equipo, pulsa <strong style="color:var(--blue)">F2 / F10 / Del / Esc</strong> para entrar al BIOS/UEFI.
+            Cambia el orden de arranque para dar prioridad al USB. Selecciona <strong style="color:var(--green)">Graphical Install</strong> en el menú de Debian.
+          </p>
+        </div>
+      </div>
+
+      <!-- 4 -->
+      <div class="step">
+        <div class="step-num">04</div>
+        <div class="step-body">
+          <div class="step-title">
+            Idioma, región y teclado
+            <span class="tag tag-config">CONFIG</span>
+          </div>
+          <p class="step-desc">
+            Selecciona <span class="hl">Español</span> como idioma de instalación, elige tu país
+            (México, España…) para la zona horaria, y configura la distribución de teclado
+            <span class="hl-blue">Español (latinoamericano)</span> o la que corresponda.
+          </p>
+        </div>
+      </div>
+
+      <!-- 5 -->
+      <div class="step">
+        <div class="step-num">05</div>
+        <div class="step-body">
+          <div class="step-title">
+            Red, hostname y usuario
+            <span class="tag tag-config">CONFIG</span>
+          </div>
+          <p class="step-desc">
+            El instalador detecta la red cableada automáticamente. Define el <span class="hl">hostname</span>
+            (p.ej. <code style="color:var(--green)">debian-server</code>), crea la contraseña de
+            <code style="color:var(--red)">root</code> y tu usuario personal con contraseña segura.
+          </p>
+          <div class="alert alert-tip">
+            <span class="alert-icon">💡</span>
+            <span>Añade tu usuario al grupo <code>sudo</code> después de instalar para no usar root directamente.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 -->
+      <div class="step">
+        <div class="step-num">06</div>
+        <div class="step-body">
+          <div class="step-title">
+            Particionado del disco
+            <span class="tag tag-critical">CRÍTICO</span>
+          </div>
+          <p class="step-desc">Elige la estrategia según tu caso de uso:</p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Opción</th>
+                <th>Cuándo usarla</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="hl">Guiado – disco completo</td>
+                <td>Instalación limpia, sin dual boot</td>
+              </tr>
+              <tr>
+                <td class="hl-blue">Guiado – con LVM</td>
+                <td>Gestión flexible de volúmenes</td>
+              </tr>
+              <tr>
+                <td style="color:var(--amber)">Manual</td>
+                <td>Dual boot o configuración avanzada</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 7 -->
+      <div class="step">
+        <div class="step-num">07</div>
+        <div class="step-body">
+          <div class="step-title">
+            Configurar APT (mirror)
+            <span class="tag tag-setup">PAQUETES</span>
+          </div>
+          <p class="step-desc">
+            El instalador pedirá un <strong>espejo (mirror)</strong> de Debian para descargar paquetes.
+            Elige el más cercano geográficamente:
+          </p>
+          <pre><span class="comment"># Mirror recomendado para México</span>
+ftp.mx.debian.org
+
+<span class="comment"># Si tienes proxy corporativo, ingrésalo cuando se solicite</span></pre>
+        </div>
+      </div>
+
+      <!-- 8 -->
+      <div class="step">
+        <div class="step-num">08</div>
+        <div class="step-body">
+          <div class="step-title">
+            Selección de software (Tasksel)
+            <span class="tag tag-optional">OPCIONAL</span>
+          </div>
+          <p class="step-desc">Marca los grupos de software que necesitas:</p>
+          <div class="check-list">
+            <div class="check-item">
+              <div class="check-box check-on">✓</div>
+              <span>Entorno de escritorio (GNOME / KDE / XFCE)</span>
+            </div>
+            <div class="check-item">
+              <div class="check-box check-on">✓</div>
+              <span>Servidor SSH <span style="color:var(--muted)">(para acceso remoto)</span></span>
+            </div>
+            <div class="check-item">
+              <div class="check-box check-on">✓</div>
+              <span>Utilidades estándar del sistema</span>
+            </div>
+            <div class="check-item">
+              <div class="check-box check-off">—</div>
+              <span style="color:var(--muted)">Entorno gráfico (si es servidor, déjalo desmarcado)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9 -->
+      <div class="step">
+        <div class="step-num">09</div>
+        <div class="step-body">
+          <div class="step-title">
+            Instalar GRUB y reiniciar
+            <span class="tag tag-setup">FINAL</span>
+          </div>
+          <p class="step-desc">
+            Instala el gestor de arranque <strong style="color:var(--green)">GRUB</strong> en el disco principal
+            (<code style="color:var(--green)">/dev/sda</code> o <code style="color:var(--green)">/dev/nvme0n1</code>).
+            Retira el USB cuando el instalador lo indique y reinicia. 🎉
+          </p>
+        </div>
+      </div>
+
+    </div><!-- /steps -->
+  </section>
+
+  <!-- ── POST-INSTALL ── -->
+  <section class="post-install" style="animation: fadeUp 0.7s ease 0.5s both;">
+    <div class="section-label">// PRIMER ARRANQUE</div>
+    <div class="section-title">Configuración post-instalación</div>
+    <pre><span class="comment"># Actualizar el sistema completo</span>
+<span class="cmd">sudo apt update</span> && <span class="cmd">sudo apt upgrade</span> <span class="flag">-y</span>
+
+<span class="comment"># Agregar usuario al grupo sudo (desde root)</span>
+<span class="cmd">su</span> -
+<span class="cmd">usermod</span> <span class="flag">-aG</span> sudo tu_usuario
+<span class="cmd">exit</span>
+
+<span class="comment"># Instalar herramientas esenciales</span>
+<span class="cmd">sudo apt install</span> curl wget git vim htop net-tools <span class="flag">-y</span>
+
+<span class="comment"># Verificar versión instalada</span>
+<span class="cmd">cat</span> /etc/debian_version</pre>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer class="footer">
+    <p>// debian.org &nbsp;·&nbsp; GNU/Linux &nbsp;·&nbsp; Licencia GPL &nbsp;·&nbsp; Código libre</p>
+    <p style="margin-top:6px; font-size:10px;">Generado para GitHub Pages &nbsp;·&nbsp; Vincent Bahena · SESESP</p>
+  </footer>
+
+</div><!-- /wrap -->
+</body>
+</html>
